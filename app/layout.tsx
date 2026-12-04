@@ -8,7 +8,7 @@ const _geistMono = Geist_Mono({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'Snakes & Ladders',
-  description: 'Play Snakes & Ladders locally or online with friends using a shareable room code.',
+  description: 'Play Snakes & Ladders with 2 to 4 players on one device, or challenge the computer.',
   generator: 'v0.app',
   icons: {
     icon: [

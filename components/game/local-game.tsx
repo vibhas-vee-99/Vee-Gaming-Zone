@@ -20,8 +20,8 @@ function newGame(count: number, cpuOthers: boolean): GameState {
 
 export function LocalGame() {
   const [count, setCount] = useState(2)
-  const [cpuOthers, setCpuOthers] = useState(true)
-  const [game, setGame] = useState(() => newGame(2, true))
+  const [cpuOthers, setCpuOthers] = useState(false)
+  const [game, setGame] = useState(() => newGame(2, false))
   const [animating, setAnimating] = useState(false)
 
   const current = game.players[game.turn]
@@ -84,7 +84,7 @@ export function LocalGame() {
                 onChange={(e) => reset(count, e.target.checked)}
                 className="size-4 accent-primary"
               />
-              Other players are computer
+              Play against the computer
             </label>
             <button
               type="button"
