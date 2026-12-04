@@ -17,11 +17,11 @@ export function GameShell({ children }: { children: React.ReactNode }) {
 
 export function GameLayout({ board, panel }: { board: React.ReactNode; panel: React.ReactNode }) {
   return (
-    <div className="flex w-full max-w-5xl flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center">
-      <div className="flex w-full justify-center lg:flex-1">{board}</div>
+    <div className="flex w-full max-w-5xl flex-col items-center gap-6 md:flex-row md:items-start md:justify-center">
+      <div className="flex w-full justify-center md:flex-1">{board}</div>
       <section
         aria-label="Game controls"
-        className="flex w-full max-w-[520px] flex-col gap-5 rounded-xl bg-card p-5 text-card-foreground lg:w-80"
+        className="flex w-full max-w-[520px] flex-col gap-5 rounded-xl bg-card p-5 text-card-foreground md:w-72 md:shrink-0 lg:w-80"
       >
         {panel}
       </section>
