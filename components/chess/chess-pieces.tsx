@@ -14,7 +14,8 @@ function Figure({ type, side, prefix }: { type: PieceSymbol; side: Color; prefix
   const foot = type === 'p' ? 14 : 18
   const shoulder = { p: 38, n: 45, r: 26, b: 32, q: 28, k: 27 }[type]
   const collar = type === 'p' ? 8 : 10
-  return <g stroke={material.edge} strokeWidth=".85" strokeLinejoin="round">
+  const edge = side === 'b' ? `var(--chess-black-piece-edge, ${material.edge})` : material.edge
+  return <g stroke={edge} strokeWidth=".85" strokeLinejoin="round">
     <ellipse cx="34" cy="57" rx={foot + 2} ry="4" fill="#241a10" opacity=".22" stroke="none" />
     <path d={`M${32-foot} 51 Q32 45 ${32+foot} 51 L${33+foot} 55 Q${34+foot} 59 32 60 Q${30-foot} 59 ${31-foot} 55Z`} fill={carved} />
     <ellipse cx="32" cy="51.8" rx={foot} ry="4.3" fill={top} />
