@@ -37,12 +37,12 @@ export function newLudo(count: number): Ludo {
     phase: 'roll', moving: null, message: 'Red rolls first. Roll a six to leave the yard.', cue: 'click', event: 0,
   }
 }
-function destination(from: number, die: number) {
+export function tokenDestination(from: number, die: number) {
   if (from === YARD) return die === 6 ? 0 : null
   return from + die <= HOME ? from + die : null
 }
 export function legalTokens(state: Ludo) {
-  return state.seats[state.turn].tokens.flatMap((pos, i) => destination(pos, state.die) === null ? [] : [i])
+  return state.seats[state.turn].tokens.flatMap((pos, i) => tokenDestination(pos, state.die) === null ? [] : [i])
 }
 function followingTurn(state: Ludo) {
   return state.die === 6 ? state.turn : (state.turn + 1) % state.seats.length
@@ -59,7 +59,7 @@ export function rollLudo(state: Ludo, die: number): Ludo {
 export function chooseToken(state: Ludo, token: number): Ludo {
   if (state.phase !== 'choose' || !legalTokens(state).includes(token)) return state
   const seat = state.seats[state.turn]
-  return { ...state, phase: 'moving', moving: { token, destination: destination(seat.tokens[token], state.die)! },
+  return { ...state, phase: 'moving', moving: { token, destination: tokenDestination(seat.tokens[token], state.die)! },
     message: `${teams[seat.team].name} is moving token ${token + 1}.`, event: state.event + 1, cue: 'click' }
 }
 function opponentsAt(state: Ludo, distance: number) {
@@ -72,7 +72,7 @@ export function computerToken(state: Ludo) {
   const seat = state.seats[state.turn]
   function score(token: number) {
     const from = seat.tokens[token]
-    const to = destination(from, state.die)!
+    const to = tokenDestination(from, state.die)!
     if (to === HOME) return 300
     if (opponentsAt(state, to).length) return 200
     if (from === YARD) return 100
