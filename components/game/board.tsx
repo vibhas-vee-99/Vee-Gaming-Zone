@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LADDERS, PLAYER_COLORS, SNAKES, coords, type Move, type Player } from '@/lib/game'
 import { cn } from '@/lib/utils'
 import { playSound } from '@/lib/game-sound'
@@ -91,37 +91,26 @@ function Snakes() {
 type BoardProps = {
   players: Player[]
   lastMove: Move | null
-  onAnimatingChange?: (animating: boolean) => void
+  onAnimatingChange: (animating: boolean) => void
 }
 
 export function Board({ players, lastMove, onAnimatingChange }: BoardProps) {
-  const positionsKey = players.map((p) => p.pos).join(',')
   const [display, setDisplay] = useState(() => players.map((p) => p.pos))
   const [slidingIndex, setSlidingIndex] = useState<number | null>(null)
-  const seenMove = useRef(lastMove?.id ?? 0)
-  const notify = useRef(onAnimatingChange)
-  notify.current = onAnimatingChange
-
-  const moveId = lastMove?.id ?? 0
 
   useEffect(() => {
-    const actual = positionsKey ? positionsKey.split(',').map(Number) : []
+    const actual = players.map(player => player.pos)
     if (!lastMove) {
-      seenMove.current = 0
-      setDisplay(actual)
-      return
-    }
-    if (lastMove.id === seenMove.current) {
       setDisplay(actual)
       return
     }
 
-    const { playerIndex, from, walkTo, final, id } = lastMove
+    const { playerIndex, from, walkTo, final } = lastMove
     const timers: ReturnType<typeof setTimeout>[] = []
     const at = (ms: number, fn: () => void) => timers.push(setTimeout(fn, ms))
     const setMover = (pos: number) => setDisplay((d) => d.map((p, i) => (i === playerIndex ? pos : p)))
 
-    notify.current?.(true)
+    onAnimatingChange(true)
     setDisplay(actual.map((p, i) => (i === playerIndex ? from : p)))
 
     let t = 420
@@ -140,24 +129,22 @@ export function Board({ players, lastMove, onAnimatingChange }: BoardProps) {
       t += 850
     }
     at(t, () => {
-      seenMove.current = id
       if (final === 100) playSound('win')
       setSlidingIndex(null)
       setDisplay(actual)
-      notify.current?.(false)
+      onAnimatingChange(false)
     })
 
     return () => {
       timers.forEach(clearTimeout)
       setSlidingIndex(null)
-      notify.current?.(false)
+      onAnimatingChange(false)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [moveId, positionsKey])
+  }, [players, lastMove, onAnimatingChange])
 
   return (
     <div
-      className="relative aspect-square w-full max-w-[520px] overflow-hidden rounded-xl shadow-[0_0_0_6px_var(--card)]"
+      className="relative aspect-square w-full overflow-hidden rounded-xl border border-border shadow-sm"
       role="img"
       aria-label={`Snakes and ladders board. ${players
         .map((p) => `${p.name} on ${p.pos === 0 ? 'start' : `square ${p.pos}`}`)

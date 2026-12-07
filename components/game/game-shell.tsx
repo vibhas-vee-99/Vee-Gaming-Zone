@@ -24,6 +24,10 @@ function confirmSwitch(current: string, destination: string) {
   return window.confirm(`Leave ${current} and switch to ${destination}? Your current game will end.`)
 }
 
+export function confirmRestart(inProgress: boolean) {
+  return !inProgress || window.confirm('Start a new game? Your current game will end.')
+}
+
 export function GameShell({ children, game = 'snakes' }: { children: React.ReactNode; game?: typeof games[number]['id'] }) {
   const [active, setActive] = useState(false)
   const current = games.find(item => item.id === game)!
@@ -70,20 +74,6 @@ export function GameShell({ children, game = 'snakes' }: { children: React.React
   )
 }
 
-export function GameLayout({ board, panel }: { board: React.ReactNode; panel: React.ReactNode }) {
-  return (
-    <div className="flex w-full max-w-5xl flex-col items-center gap-6 md:flex-row md:items-start md:justify-center">
-      <div className="flex w-full justify-center md:flex-1">{board}</div>
-      <section
-        aria-label="Game controls"
-        className="flex w-full max-w-[520px] flex-col gap-5 rounded-xl bg-card p-5 text-card-foreground md:w-72 md:shrink-0 lg:w-80"
-      >
-        {panel}
-      </section>
-    </div>
-  )
-}
-
 export function Segmented<T extends string | number>({
   label,
   options,
@@ -104,7 +94,7 @@ export function Segmented<T extends string | number>({
             key={String(o.value)}
             type="button"
             aria-pressed={o.value === value}
-            onClick={() => onChange(o.value)}
+            onClick={() => { if (o.value !== value) onChange(o.value) }}
             className={`px-3.5 py-1.5 font-semibold [&+&]:border-l focus-visible:outline-2 focus-visible:outline-ring ${
               o.value === value ? 'bg-primary text-primary-foreground' : 'hover:text-foreground'
             }`}

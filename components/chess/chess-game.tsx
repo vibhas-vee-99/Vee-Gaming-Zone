@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Color, Square } from 'chess.js'
 import { Cpu, Play, Timer, UserRound, UsersRound } from 'lucide-react'
 import { ChessBoard, pieceNames } from './chess-board'
-import { useGameInProgress } from '@/components/game/game-shell'
+import { confirmRestart, useGameInProgress } from '@/components/game/game-shell'
 import { playSound } from '@/lib/game-sound'
 import { changeClock, checkClock, computerMove, opposite, playMove, position, sideName, startMatch, timeLeft,
   type InputMove, type Match, type Mode, type Promotion } from '@/lib/chess-match'
@@ -46,12 +46,13 @@ export function ChessGame() {
   const running = !!match && !match.result
   useGameInProgress(running)
   const result = match?.result
+  const drawn = match?.drawn
 
   useEffect(() => {
     const move = notation.at(-1)
-    if (result) playSound(result.startsWith('Draw') ? 'home' : 'win')
+    if (result) playSound(drawn ? 'home' : 'win')
     else if (move) playSound(move.endsWith('+') ? 'check' : move.includes('x') ? 'capture' : 'step')
-  }, [notation, result])
+  }, [notation, result, drawn])
 
   useEffect(() => {
     if (!running || !match?.minutes) return
@@ -81,7 +82,7 @@ export function ChessGame() {
   function commit(move: InputMove) {
     const at = performance.now()
     setNow(at)
-    setMatch(current => current && !current.result ? playMove(current, move, at) : current)
+    setMatch(current => current && current.history === history ? playMove(current, move, at) : current)
     select(null)
     setPromotion(null)
   }
@@ -125,25 +126,28 @@ export function ChessGame() {
   }
 
   return (
-    <div className="w-full max-w-[990px] pb-6">
-      <h1 className="chess-title mb-4 mt-3 font-serif text-4xl font-semibold tracking-tight md:text-5xl">Chess</h1>
-      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_21rem]">
+    <div className="game-page">
+      <h1 className="game-title">Chess</h1>
+      <div className="game-layout">
         <div className="chess-table">
           {player(opposite(facing))}
           <div className="relative">
             <ChessBoard game={game} facing={facing} selected={selected} moves={running ? legal : []}
               last={history.at(-1)} enabled={running && !cpuTurn && !promotion} onSquare={choose} />
             {promotion && running && <div className="absolute inset-0 flex items-center justify-center bg-black/45">
-              <section aria-label="Pawn promotion" className="rounded-xl bg-card p-4 shadow-xl">
+              <section aria-label="Pawn promotion" className="rounded-xl bg-card p-4 shadow-xl" onKeyDown={event => {
+                if (event.key === 'Escape') setPromotion(null)
+              }}>
                 <h2 className="mb-3 font-bold">Promote pawn</h2>
                 <div className="grid grid-cols-2 gap-2">{(['q', 'r', 'b', 'n'] as Promotion[]).map(p =>
-                  <button type="button" key={p} className="rounded-lg border px-3 py-2 capitalize" onClick={() => commit({ ...promotion, promotion: p })}>{pieceNames[p]}</button>)}</div>
+                  <button type="button" key={p} autoFocus={p === 'q'} className="rounded-lg border px-3 py-2 capitalize" onClick={() => commit({ ...promotion, promotion: p })}>{pieceNames[p]}</button>)}</div>
+                <button type="button" className="mt-3 w-full rounded-lg border px-3 py-2" onClick={() => setPromotion(null)}>Cancel</button>
               </section>
             </div>}
           </div>
           {player(facing)}
         </div>
-        <section className="chess-panel">
+        <section aria-label="Chess controls" className="game-panel">
           {!match ? <form className="grid gap-5" onSubmit={e => { e.preventDefault(); start() }}>
             <h2 className="text-xl font-bold">Set up a game</h2>
             <fieldset>
@@ -188,7 +192,9 @@ export function ChessGame() {
               }} /></div>
               <p className="mt-2 text-xs text-muted-foreground">Changing the limit resets both clocks.</p>
             </details>}
-            <button type="button" className="rounded-lg border px-4 py-2.5 font-semibold" onClick={() => { setMatch(null); select(null); setPromotion(null) }}>New game</button>
+            <button type="button" className="rounded-lg border px-4 py-2.5 font-semibold" onClick={() => {
+              if (confirmRestart(running)) { setMatch(null); select(null); setPromotion(null) }
+            }}>New game</button>
           </div>}
         </section>
       </div>

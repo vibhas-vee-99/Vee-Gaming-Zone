@@ -17,6 +17,15 @@ export function ThemeToggle() {
 
   useEffect(() => {
     setTheme((document.documentElement.dataset.theme as Theme) || 'dark')
+    function onStorage(event: StorageEvent) {
+      if (event.key !== 'sl-theme' && event.key !== null) return
+      const next = THEMES.find(t => t.value === event.newValue)?.value ??
+        (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+      document.documentElement.dataset.theme = next
+      setTheme(next)
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
   }, [])
 
   function choose(next: Theme) {

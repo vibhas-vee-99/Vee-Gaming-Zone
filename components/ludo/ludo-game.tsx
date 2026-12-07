@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Die } from '@/components/game/die'
-import { Segmented, useGameInProgress } from '@/components/game/game-shell'
+import { confirmRestart, Segmented, useGameInProgress } from '@/components/game/game-shell'
 import { rollDie } from '@/lib/game'
 import { playSound } from '@/lib/game-sound'
 import { chooseToken, computerToken, HOME, legalTokens, newLudo, rollLudo, stepLudo, teams } from '@/lib/ludo'
@@ -15,7 +15,8 @@ export function LudoGame() {
   const cpuTurn = computer && game.turn !== 0
   const choices = game.phase === 'choose' && !cpuTurn ? legalTokens(game) : []
   const active = teams[game.seats[game.turn].team]
-  useGameInProgress(game.rolls > 0 && game.phase !== 'finished')
+  const inProgress = game.rolls > 0 && game.phase !== 'finished'
+  useGameInProgress(inProgress)
 
   useEffect(() => {
     if (game.event && game.event !== heard.current) playSound(game.cue)
@@ -25,33 +26,32 @@ export function LudoGame() {
   useEffect(() => {
     if (game.phase !== 'moving' && (!cpuTurn || game.phase === 'finished')) return
     const timer = setTimeout(() => {
-      if (game.phase === 'moving') setGame(stepLudo)
-      else if (game.phase === 'choose') setGame(current => chooseToken(current, computerToken(current)))
-      else {
-        const die = rollDie()
-        setGame(current => rollLudo(current, die))
-      }
+      const next = game.phase === 'moving' ? stepLudo(game)
+        : game.phase === 'choose' ? chooseToken(game, computerToken(game)) : rollLudo(game, rollDie())
+      setGame(current => current === game ? next : current)
     }, game.phase === 'moving' ? 165 : 700)
     return () => clearTimeout(timer)
   }, [game, cpuTurn])
 
   function choose(token: number) { setGame(current => chooseToken(current, token)) }
   function reset(count = game.seats.length, cpu = computer) {
+    if (!confirmRestart(inProgress)) return
     setComputer(cpu)
     setGame(newLudo(count))
   }
   const rollLabel = game.phase === 'finished' ? 'Game finished' : game.phase === 'moving' ? 'Moving…'
     : cpuTurn ? 'Computer’s turn' : game.phase === 'choose' ? 'Choose a token' : 'Roll for ' + active.name
 
-  return <div className="w-full max-w-5xl">
-    <h1 className="mb-5 mt-3 font-serif text-4xl font-bold tracking-tight md:text-5xl">Ludo</h1>
-    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_20rem]">
+  return <div className="game-page">
+    <h1 className="game-title">Ludo</h1>
+    <div className="game-layout">
       <LudoBoard game={game} choices={choices} choose={choose} />
-      <section aria-label="Ludo controls" className="grid gap-5 rounded-xl border bg-card p-5">
+      <section aria-label="Ludo controls" className="game-panel grid gap-5">
         <div aria-live="polite" aria-atomic="true">
           <h2 className="flex items-center gap-2 text-xl font-bold"><span aria-hidden="true" className="size-3 rounded-full" style={{ background: active.color }} />
             {game.phase === 'finished' ? active.name + ' wins' : active.name + '’s turn'}</h2>
-          <p className="mt-1 min-h-10 text-sm text-muted-foreground">{game.message}</p>
+          <p className="mt-1 min-h-10 text-sm text-muted-foreground">{cpuTurn && game.phase === 'choose'
+            ? `${active.name} rolled ${game.die}. The computer is choosing a token.` : game.message}</p>
         </div>
         <div className="flex items-center gap-3">
           <Die value={game.die} rollId={game.rolls} />

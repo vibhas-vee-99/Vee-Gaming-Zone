@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { GameShell } from '@/components/game/game-shell'
 import { LocalGame } from '@/components/game/local-game'
 
-export const metadata: Metadata = { title: 'Play on this device | Snakes & Ladders' }
+export const metadata: Metadata = { title: 'Snakes & Ladders | Vee Gaming Zone' }
 
 export default function LocalPage() {
   return (

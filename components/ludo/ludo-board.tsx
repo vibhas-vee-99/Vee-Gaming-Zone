@@ -14,8 +14,8 @@ function BoardArt() {
     {track.map(([x,y], i) => {
       const entry = i % 13 === 0
       return <g key={i}>
-        <rect x={x} y={y} width="1" height="1" fill={entry ? teams[Math.floor(i/13)].tint : '#fffaf0'} stroke="#817d6c" strokeWidth=".025" />
-        {safe(i) && <text x={x+.5} y={y+.73} textAnchor="middle" fontSize=".72" fill={entry ? teams[Math.floor(i/13)].color : '#797763'}>☆</text>}
+        <rect x={x} y={y} width="1" height="1" fill={entry ? teams[Math.floor(i/13)].tint : 'var(--ludo-tile, #fffaf0)'} stroke="var(--ludo-line, #817d6c)" strokeWidth=".025" />
+        {safe(i) && <text x={x+.5} y={y+.73} textAnchor="middle" fontSize=".72" fill={entry ? teams[Math.floor(i/13)].color : 'var(--ludo-star, #797763)'}>☆</text>}
       </g>
     })}
     <circle cx="7.5" cy="7.5" r=".30" fill="#fff5cf" />

@@ -1,27 +1,14 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
-
-@custom-variant dark (&:is([data-theme='dark'] *, [data-theme='black'] *));
 
 @theme inline {
-  --font-sans: 'Geist', 'Geist Fallback', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback', monospace;
+  --font-sans: 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
   --color-ring: var(--ring);
-  --color-input: var(--input);
   --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
@@ -41,20 +28,11 @@
   --background: #e9eee8;
   --foreground: #14222e;
   --card: #ffffff;
-  --card-foreground: #14222e;
-  --popover: #ffffff;
-  --popover-foreground: #14222e;
   --primary: #f2cf63;
   --primary-foreground: #14222e;
   --secondary: #e3e9e4;
-  --secondary-foreground: #14222e;
-  --muted: #e3e9e4;
   --muted-foreground: #556673;
-  --accent: #e3e9e4;
-  --accent-foreground: #14222e;
-  --destructive: #c53030;
   --border: #c9d3d6;
-  --input: #c9d3d6;
   --ring: #14222e;
   --radius: 0.625rem;
   --board-a: #ece6d3;
@@ -75,17 +53,9 @@
   --background: #14222e;
   --foreground: #eef0ea;
   --card: #1d3141;
-  --card-foreground: #eef0ea;
-  --popover: #1d3141;
-  --popover-foreground: #eef0ea;
   --secondary: #26404f;
-  --secondary-foreground: #eef0ea;
-  --muted: #26404f;
   --muted-foreground: #9fb0bd;
-  --accent: #26404f;
-  --accent-foreground: #eef0ea;
   --border: #36505f;
-  --input: #36505f;
   --ring: #eef0ea;
 }
 
@@ -94,17 +64,9 @@
   --background: #000000;
   --foreground: #f2f2f2;
   --card: #0a0a0a;
-  --card-foreground: #f2f2f2;
-  --popover: #0a0a0a;
-  --popover-foreground: #f2f2f2;
   --secondary: #161616;
-  --secondary-foreground: #f2f2f2;
-  --muted: #161616;
   --muted-foreground: #8c8c8c;
-  --accent: #161616;
-  --accent-foreground: #f2f2f2;
   --border: #222222;
-  --input: #222222;
   --ring: #f2f2f2;
   --board-a: #161616;
   --board-b: #0d0d0d;
@@ -141,6 +103,39 @@
   animation: die-shake 0.4s ease;
 }
 
+[data-game] {
+  color: var(--foreground);
+  background: var(--background);
+}
+[data-theme='dark'] [data-game='snakes'] {
+  --board-a: #31485b;
+  --board-b: #253b50;
+  --board-ink: #e1edf5;
+  --snake: #80d2a1;
+  --snake-dark: #348d70;
+  --ladder: #e4b26d;
+}
+[data-theme='dark'] [data-game='ludo'] {
+  --background: #251b33;
+  --foreground: #f8efff;
+  --card: #32243f;
+  --secondary: #483453;
+  --border: #655071;
+  --muted-foreground: #d3bfdc;
+  --primary: #f2b5a4;
+  --primary-foreground: #39202d;
+  --ring: #efc0df;
+  --ludo-tile: #42344b;
+  --ludo-line: #a595ad;
+  --ludo-star: #f4ded1;
+  --ludo-rim: #67516e;
+}
+[data-theme='black'] [data-game='ludo'] {
+  --ludo-tile: #28242c;
+  --ludo-line: #7d7581;
+  --ludo-star: #f6e7d7;
+  --ludo-rim: #49414e;
+}
 [data-game='chess'] {
   --background: #edf0e6;
   --foreground: #1e312b;
@@ -151,8 +146,6 @@
   --primary: #305e49;
   --primary-foreground: #fffaf0;
   --ring: #386c55;
-  color: var(--foreground);
-  background: var(--background);
 }
 [data-theme='dark'] [data-game='chess'] {
   --background: #17231f;
@@ -176,14 +169,23 @@
   --primary-foreground: #1c3223;
   --ring: #b9d99a;
 }
-.chess-title { display: flex; align-items: center; gap: 1rem; }
-.chess-title::after {
+.game-page { width: 100%; max-width: 990px; padding-bottom: 1.5rem; }
+.game-title {
+  display: flex; align-items: center; gap: 1rem;
+  margin: .75rem 0 1rem;
+  font: 600 clamp(2.25rem, 5vw, 3rem)/1.1 Georgia, serif;
+  letter-spacing: -.025em;
+}
+.game-layout { display: grid; gap: 1.25rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) { .game-layout { grid-template-columns: minmax(0, 1fr) 18rem; } }
+@media (min-width: 64rem) { .game-layout { grid-template-columns: minmax(0, 1fr) 21rem; } }
+.game-title::after {
   content: '';
   height: 1px;
   flex: 1;
   background: linear-gradient(to right, var(--border), transparent);
 }
-.chess-table, .chess-panel {
+.chess-table, .game-panel {
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -191,8 +193,8 @@
   box-shadow: 0 6px 20px #101c1410;
 }
 .chess-table { padding: 0 clamp(6px, 1vw, 12px); }
-.chess-panel { padding: clamp(18px, 2vw, 26px); }
-.chess-panel h2 { font-family: Georgia, serif; font-size: 1.55rem; line-height: 1.2; }
+.game-panel { padding: clamp(18px, 2vw, 26px); }
+.game-panel h2 { font-family: Georgia, serif; font-size: 1.55rem; line-height: 1.2; }
 .chess-start:hover { filter: brightness(1.06); }
 .chess-player {
   display: flex;
@@ -264,7 +266,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   container-type: inline-size;
-  border: 5px solid #494a3e;
+  border: 5px solid var(--ludo-rim, #494a3e);
   border-radius: 10px;
   background: #fbf5e7;
   box-shadow: 0 4px 12px #0002;
@@ -286,6 +288,6 @@
 .ludo-token:enabled { z-index: 1; cursor: pointer; outline: 2px solid #282c24; outline-offset: 1px; }
 .ludo-token:focus-visible { outline: 3px dashed #161a15; }
 @media (prefers-reduced-motion: reduce) {
-  .ludo-token { transition: none; }
+  .ludo-token, [data-game='snakes'] [aria-hidden='true'].absolute { transition: none; }
   .die-shake { animation: none; }
 }

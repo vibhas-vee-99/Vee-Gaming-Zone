@@ -7,7 +7,12 @@ import { loadSoundPreference, playSound, setSoundEnabled, soundEnabled, unlockSo
 export function SoundToggle() {
   const [on, setOn] = useState(true)
   useEffect(() => {
-    setOn(loadSoundPreference())
+    function syncPreference() { setOn(loadSoundPreference()) }
+    function onStorage(event: StorageEvent) {
+      if (event.key === 'vee-game-sound' || event.key === null) syncPreference()
+    }
+    syncPreference()
+    window.addEventListener('storage', onStorage)
     function controlClick(event: MouseEvent) {
       unlockSound()
       if (!(event.target instanceof Element)) return
@@ -15,7 +20,10 @@ export function SoundToggle() {
       if (control && !control.matches(':disabled,[data-game-sound]')) playSound('click')
     }
     document.addEventListener('click', controlClick, true)
-    return () => document.removeEventListener('click', controlClick, true)
+    return () => {
+      document.removeEventListener('click', controlClick, true)
+      window.removeEventListener('storage', onStorage)
+    }
   }, [])
   const Icon = on ? Volume2 : VolumeX
   return <button type="button" data-game-sound aria-label="Game sounds" aria-pressed={on}

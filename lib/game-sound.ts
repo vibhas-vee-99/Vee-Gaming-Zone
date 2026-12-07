@@ -12,6 +12,7 @@ export function soundEnabled() { return enabled }
 
 export function loadSoundPreference() {
   try { enabled = localStorage.getItem('vee-game-sound') !== 'off' } catch {}
+  if (output && context) output.gain.setValueAtTime(enabled ? 1 : 0, context.currentTime)
   return enabled
 }
 
