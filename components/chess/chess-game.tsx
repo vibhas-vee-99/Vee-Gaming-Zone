@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { Color, Square } from 'chess.js'
+import { Cpu, Play, Timer, UserRound, UsersRound } from 'lucide-react'
 import { ChessBoard, pieceNames } from './chess-board'
 import { useGameInProgress } from '@/components/game/game-shell'
 import { playSound } from '@/lib/game-sound'
@@ -9,7 +10,6 @@ import { changeClock, checkClock, computerMove, opposite, playMove, position, si
   type InputMove, type Match, type Mode, type Promotion } from '@/lib/chess-match'
 
 const field = 'mt-1.5 w-full rounded-lg border bg-background px-3 py-2.5 text-sm text-foreground'
-const primary = 'w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground'
 const noMoves: InputMove[] = []
 
 function formatTime(ms: number) {
@@ -109,13 +109,15 @@ export function ChessGame() {
   function player(side: Color) {
     const name = match?.names[side] || (side === 'w' ? white.trim() : mode === 'computer' ? 'Computer' : black.trim()) || sideName(side)
     const active = running && match.turn === side
+    const Avatar = (match?.mode ?? mode) === 'computer' && side === 'b' ? Cpu : UserRound
     return (
-      <div className="flex min-h-12 items-center gap-2.5 px-1">
-        <span aria-hidden="true" className="chess-seat" data-color={side} />
+      <div className="chess-player" data-active={active}>
+        <span aria-hidden="true" className="chess-seat" data-color={side}><Avatar size={16} /></span>
         <span className="truncate font-semibold">{name}</span>
         {name !== sideName(side) && <span className="text-xs text-muted-foreground">{sideName(side)}</span>}
         {!!(match?.minutes ?? minutes) && <span aria-label={`${name}'s clock`}
-          className={`ml-auto rounded-md px-3 py-1 font-mono text-lg tabular-nums ${active ? 'bg-foreground text-background' : 'bg-secondary'}`}>
+          className={`ml-auto flex items-center gap-2 rounded-md px-3 py-1 font-mono text-lg tabular-nums ${active ? 'bg-primary text-primary-foreground' : 'bg-secondary'}`}>
+          <Timer size={14} aria-hidden="true" />
           {formatTime(match ? timeLeft(match, side, now) : minutes * 60000)}
         </span>}
       </div>
@@ -123,10 +125,10 @@ export function ChessGame() {
   }
 
   return (
-    <div className="w-full max-w-5xl pb-6">
-      <h1 className="mb-2 mt-3 font-serif text-4xl font-bold tracking-tight md:text-5xl">Chess</h1>
-      <div className="grid items-start gap-x-8 gap-y-4 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="w-full max-w-[620px]">
+    <div className="w-full max-w-[990px] pb-6">
+      <h1 className="chess-title mb-4 mt-3 font-serif text-4xl font-semibold tracking-tight md:text-5xl">Chess</h1>
+      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="chess-table">
           {player(opposite(facing))}
           <div className="relative">
             <ChessBoard game={game} facing={facing} selected={selected} moves={running ? legal : []}
@@ -141,25 +143,27 @@ export function ChessGame() {
           </div>
           {player(facing)}
         </div>
-        <section className="rounded-xl border bg-card p-5 md:mt-12">
+        <section className="chess-panel">
           {!match ? <form className="grid gap-5" onSubmit={e => { e.preventDefault(); start() }}>
             <h2 className="text-xl font-bold">Set up a game</h2>
             <fieldset>
               <legend className="mb-2 text-sm font-semibold">Opponent</legend>
-              <div className="flex rounded-lg border p-1">
+              <div className="flex rounded-lg border bg-background p-1">
                 {(['local', 'computer'] as const).map(m => <button key={m} type="button" aria-pressed={mode === m}
-                  className={`flex-1 rounded-md px-2 py-2 text-sm font-semibold ${mode === m ? 'bg-foreground text-background' : 'text-muted-foreground'}`}
-                  onClick={() => setMode(m)}>{m === 'local' ? 'Two players' : 'Computer'}</button>)}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-md px-2 py-2 text-sm font-semibold ${mode === m ? 'bg-secondary text-foreground' : 'text-muted-foreground'}`}
+                  onClick={() => setMode(m)}>{m === 'local' ? <UsersRound size={16} aria-hidden="true" /> : <Cpu size={16} aria-hidden="true" />}{m === 'local' ? 'Two players' : 'Computer'}</button>)}
               </div>
               <p className="mt-2 text-sm text-muted-foreground">{mode === 'local' ? 'The board turns to face each player after every move.' : 'You play White. The computer plays Black.'}</p>
             </fieldset>
-            <fieldset className="grid gap-3">
+            <fieldset className={`grid gap-3 ${mode === 'local' ? 'grid-cols-2' : ''}`}>
               <legend className="mb-2 text-sm font-semibold">Player names <span className="font-normal text-muted-foreground">(optional)</span></legend>
               <label className="text-sm">White<input className={field} maxLength={32} placeholder="White" value={white} onChange={e => setWhite(e.target.value)} /></label>
               {mode === 'local' && <label className="text-sm">Black<input className={field} maxLength={32} placeholder="Black" value={black} onChange={e => setBlack(e.target.value)} /></label>}
             </fieldset>
             <ClockSetting minutes={minutes} change={setMinutes} />
-            <button className={primary} type="submit">Start game</button>
+            <button className="chess-start flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground" type="submit">
+              <Play size={16} fill="currentColor" aria-hidden="true" />Start game
+            </button>
           </form> : <div className="grid gap-5">
             <div aria-live="polite">
               <p className="mb-1 text-sm text-muted-foreground">{match.result ? 'Game over' : `Move ${Math.floor(history.length / 2) + 1} · ${sideName(match.turn)}`}</p>

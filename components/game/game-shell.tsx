@@ -50,7 +50,7 @@ export function GameShell({ children, game = 'snakes' }: { children: React.React
     }
   }, [active, current, game])
   return (
-    <MatchActivity.Provider value={setActive}><div className="flex min-h-dvh flex-col">
+    <MatchActivity.Provider value={setActive}><div data-game={game} className="flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-8">
         <nav aria-label="Games" className="flex items-center gap-1 rounded-lg border p-1 text-sm font-semibold">
           {games.map((item) => (

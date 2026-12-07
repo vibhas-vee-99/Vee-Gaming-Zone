@@ -141,6 +141,67 @@
   animation: die-shake 0.4s ease;
 }
 
+[data-game='chess'] {
+  --background: #edf0e6;
+  --foreground: #1e312b;
+  --card: #fcfbf3;
+  --secondary: #dce7d9;
+  --muted-foreground: #4e665c;
+  --border: #bdcabc;
+  --primary: #305e49;
+  --primary-foreground: #fffaf0;
+  --ring: #386c55;
+  color: var(--foreground);
+  background: var(--background);
+}
+[data-theme='dark'] [data-game='chess'] {
+  --background: #17231f;
+  --foreground: #f2f2e6;
+  --card: #21312a;
+  --secondary: #344d40;
+  --muted-foreground: #b5c6b8;
+  --border: #43584a;
+  --primary: #b9d99a;
+  --primary-foreground: #1c3223;
+  --ring: #b9d99a;
+}
+[data-theme='black'] [data-game='chess'] {
+  --background: #080c0a;
+  --foreground: #f2f3eb;
+  --card: #111914;
+  --secondary: #27362c;
+  --muted-foreground: #b6c4ba;
+  --border: #39483e;
+  --primary: #b9d99a;
+  --primary-foreground: #1c3223;
+  --ring: #b9d99a;
+}
+.chess-title { display: flex; align-items: center; gap: 1rem; }
+.chess-title::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(to right, var(--border), transparent);
+}
+.chess-table, .chess-panel {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 6px 20px #101c1410;
+}
+.chess-table { padding: 0 clamp(6px, 1vw, 12px); }
+.chess-panel { padding: clamp(18px, 2vw, 26px); }
+.chess-panel h2 { font-family: Georgia, serif; font-size: 1.55rem; line-height: 1.2; }
+.chess-start:hover { filter: brightness(1.06); }
+.chess-player {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 50px;
+  padding: 4px 3px;
+}
+.chess-player[data-active='true'] .chess-seat { outline: 2px solid var(--primary); outline-offset: 2px; }
 .chess-board {
   position: relative;
   display: grid;
@@ -149,10 +210,10 @@
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 6px solid #543f30;
-  border-radius: 8px;
+  border: 3px solid #354a40;
+  border-radius: 5px;
   container-type: inline-size;
-  box-shadow: 0 0 0 1px #2e251f, 0 5px 14px #0003;
+  box-shadow: 0 0 0 1px #b5a781, 0 3px 10px #11221724;
 }
 .chess-square {
   position: relative;
@@ -161,16 +222,16 @@
   min-width: 0;
   min-height: 0;
   padding: 0;
-  background: linear-gradient(115deg, #f2e1bc, #e9d0a6);
-  color: #70533b;
+  background: linear-gradient(115deg, #f1eed8, #e5e5ca);
+  color: #456049;
   user-select: none;
   touch-action: manipulation;
 }
-.chess-square[data-tone='dark'] { background: linear-gradient(115deg, #b38763, #a77855); color: #38271c; }
-.chess-square[data-last='true'] { background: #e7d582; }
-.chess-square[data-tone='dark'][data-last='true'] { background: #acb268; }
-.chess-square[data-check='true'] { background: #da8d75; }
-.chess-square[aria-pressed='true'] { box-shadow: inset 0 0 0 4px #76521d; }
+.chess-square[data-tone='dark'] { background: linear-gradient(115deg, #8eae91, #80a386); color: #1d392b; }
+.chess-square[data-last='true'] { background: #eada97; }
+.chess-square[data-tone='dark'][data-last='true'] { background: #bfbc74; }
+.chess-square[data-tone][data-check='true'] { background: #e39b82; }
+.chess-square[aria-pressed='true'] { box-shadow: inset 0 0 0 4px #38664c; }
 .chess-square:focus-visible { z-index: 1; outline: 3px solid #154a80; outline-offset: -3px; }
 .chess-square:enabled { cursor: pointer; }
 .chess-piece {
@@ -184,8 +245,18 @@
 .chess-file { bottom: 3%; right: 5%; }
 .chess-target { position: absolute; width: 26%; aspect-ratio: 1; background: #1e423a77; border-radius: 50%; }
 .chess-capture { position: absolute; inset: 4%; border: 4px solid #345646aa; border-radius: 50%; }
-.chess-seat { width: .9rem; height: .9rem; flex-shrink: 0; border-radius: 50%; background: #26362f; border: 1px solid #89998f; }
-.chess-seat[data-color='w'] { background: #fff9e9; }
+.chess-seat {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  flex-shrink: 0;
+  border-radius: .6rem;
+  background: #26362f;
+  color: #e1e8da;
+  border: 1px solid #718676;
+}
+.chess-seat[data-color='w'] { background: #fff7dd; color: #4c5748; }
 
 .ludo-board {
   position: relative;
