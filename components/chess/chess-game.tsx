@@ -126,7 +126,7 @@ export function ChessGame() {
   }
 
   return (
-    <div className="game-page">
+    <div className="game-page chess-page">
       <h1 className="game-title">Chess</h1>
       <div className="game-layout">
         <div className="chess-table">
@@ -135,7 +135,7 @@ export function ChessGame() {
             <ChessBoard game={game} facing={facing} selected={selected} moves={running ? legal : []}
               last={history.at(-1)} enabled={running && !cpuTurn && !promotion} onSquare={choose} />
             {promotion && running && <div className="absolute inset-0 flex items-center justify-center bg-black/45">
-              <section aria-label="Pawn promotion" className="rounded-xl bg-card p-4 shadow-xl" onKeyDown={event => {
+              <section aria-label="Pawn promotion" className="chess-promotion rounded-xl bg-card p-4 shadow-xl" onKeyDown={event => {
                 if (event.key === 'Escape') setPromotion(null)
               }}>
                 <h2 className="mb-3 font-bold">Promote pawn</h2>

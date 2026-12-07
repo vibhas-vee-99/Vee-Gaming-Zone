@@ -125,16 +125,28 @@
   --primary: #f2b5a4;
   --primary-foreground: #39202d;
   --ring: #efc0df;
-  --ludo-tile: #42344b;
-  --ludo-line: #a595ad;
-  --ludo-star: #f4ded1;
-  --ludo-rim: #67516e;
+  --ludo-surface: #221c2b;
+  --ludo-inlay: #30273a;
+  --ludo-tile: #382e43;
+  --ludo-tile-alt: #312839;
+  --ludo-line: #62536d;
+  --ludo-mark: #f2dfcf;
+  --ludo-rim: #57445f;
+  --ludo-trim: #b89982;
+  --ludo-yard-color: 30%;
+  --ludo-lane-color: 49%;
 }
 [data-theme='black'] [data-game='ludo'] {
-  --ludo-tile: #28242c;
-  --ludo-line: #7d7581;
-  --ludo-star: #f6e7d7;
-  --ludo-rim: #49414e;
+  --ludo-surface: #080808;
+  --ludo-inlay: #101010;
+  --ludo-tile: #171717;
+  --ludo-tile-alt: #101010;
+  --ludo-line: #3b3b3b;
+  --ludo-mark: #f2dfba;
+  --ludo-rim: #181818;
+  --ludo-trim: #8d754e;
+  --ludo-yard-color: 17%;
+  --ludo-lane-color: 38%;
 }
 [data-game='chess'] {
   --background: #edf0e6;
@@ -179,6 +191,18 @@
 .game-layout { display: grid; gap: 1.25rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 48rem) { .game-layout { grid-template-columns: minmax(0, 1fr) 18rem; } }
 @media (min-width: 64rem) { .game-layout { grid-template-columns: minmax(0, 1fr) 21rem; } }
+.chess-page { max-width: 720px; }
+.chess-page .game-layout { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 60rem) {
+  .chess-page { max-width: 1080px; }
+  .chess-page .game-layout { grid-template-columns: minmax(0, 1fr) 18rem; }
+}
+@media (min-width: 68rem) {
+  .chess-page .game-layout { grid-template-columns: minmax(0, 1fr) 19rem; }
+}
+@media (max-width: 39.99rem) {
+  [data-game='chess'] main { padding-inline: 8px; }
+}
 .game-title::after {
   content: '';
   height: 1px;
@@ -192,9 +216,13 @@
   background: var(--card);
   box-shadow: 0 6px 20px #101c1410;
 }
-.chess-table { padding: 0 clamp(6px, 1vw, 12px); }
+.chess-table { padding: 0 clamp(3px, .55vw, 8px); }
 .game-panel { padding: clamp(18px, 2vw, 26px); }
 .game-panel h2 { font-family: Georgia, serif; font-size: 1.55rem; line-height: 1.2; }
+.chess-page :is(.game-panel button, .game-panel select, .game-panel summary, .chess-promotion button) {
+  min-height: 44px;
+}
+.chess-page .game-panel summary { padding-block: 11px; }
 .chess-start:hover { filter: brightness(1.06); }
 .chess-player {
   display: flex;
@@ -266,11 +294,39 @@
   aspect-ratio: 1;
   overflow: hidden;
   container-type: inline-size;
-  border: 5px solid var(--ludo-rim, #494a3e);
-  border-radius: 10px;
-  background: #fbf5e7;
-  box-shadow: 0 4px 12px #0002;
+  border: clamp(5px, 1vw, 9px) solid var(--ludo-rim, #665441);
+  border-radius: 14px;
+  background: var(--ludo-surface, #efe3c9);
+  box-shadow: 0 0 0 1px var(--ludo-trim, #8c724f), 0 8px 22px #0004;
 }
+.ludo-board::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--ludo-trim, #a28964), inset 0 0 16px #0003;
+}
+.ludo-track { fill: var(--ludo-tile, #faf0dd); stroke: var(--ludo-line, #aa977f); }
+.ludo-track[data-alternate] { fill: var(--ludo-tile-alt, #f1e4cb); }
+.ludo-yard {
+  fill: color-mix(in srgb, var(--ludo-surface, #efe3c9), var(--ludo-team) var(--ludo-yard-color, 28%));
+  stroke: var(--ludo-line, #aa977f);
+}
+.ludo-yard-inlay { fill: var(--ludo-inlay, #fff7e8); stroke: var(--ludo-team); }
+.ludo-yard-detail { stroke: var(--ludo-trim, #a28964); }
+.ludo-yard-socket {
+  fill: color-mix(in srgb, var(--ludo-inlay, #fff7e8), var(--ludo-team) var(--ludo-yard-color, 28%));
+  stroke: var(--ludo-team);
+}
+.ludo-lane {
+  fill: color-mix(in srgb, var(--ludo-tile, #faf0dd), var(--ludo-team) var(--ludo-lane-color, 30%));
+  stroke: var(--ludo-line, #aa977f);
+}
+.ludo-goal { fill: var(--ludo-team); stroke: var(--ludo-surface, #efe3c9); }
+.ludo-marker { stroke: var(--ludo-mark, #574536); }
+.ludo-star { fill: var(--ludo-mark, #65503c); }
+.ludo-medallion { fill: #f1d38e; stroke: #624b2c; }
 .ludo-token {
   position: absolute;
   display: grid;
@@ -278,15 +334,17 @@
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  border: 1.5px solid #fff9ed;
+  border: 1px solid var(--ludo-team-light);
+  background: radial-gradient(circle at 35% 25%, color-mix(in srgb, var(--ludo-team), #fff 26%), var(--ludo-team) 55%, color-mix(in srgb, var(--ludo-team), #000 43%));
   color: white;
+  text-shadow: 0 1px 2px #0009;
   font-weight: 750;
   line-height: 1;
-  box-shadow: inset 0 -2px 2px #0003, 0 1px 2px #0005;
+  box-shadow: inset 0 0 0 1px #fff4, inset 0 -2px 2px #0005, 0 2px 4px #0008;
   transition: left 130ms ease-out, top 130ms ease-out;
 }
-.ludo-token:enabled { z-index: 1; cursor: pointer; outline: 2px solid #282c24; outline-offset: 1px; }
-.ludo-token:focus-visible { outline: 3px dashed #161a15; }
+.ludo-token:enabled { z-index: 1; cursor: pointer; outline: 2px solid var(--ludo-mark, #574536); outline-offset: 1px; }
+.ludo-token:focus-visible { outline-style: dashed; outline-width: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .ludo-token, [data-game='snakes'] [aria-hidden='true'].absolute { transition: none; }
   .die-shake { animation: none; }

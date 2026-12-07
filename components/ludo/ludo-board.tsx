@@ -1,24 +1,33 @@
+import type { CSSProperties } from 'react'
 import { HOME, YARD, safe, teams, tokenPoint, track, type Ludo } from '@/lib/ludo'
+
+function teamStyle(team: typeof teams[number]): CSSProperties {
+  return { '--ludo-team': team.color, '--ludo-team-light': team.tint } as CSSProperties
+}
 
 function BoardArt() {
   return <svg className="absolute inset-0 size-full" viewBox="0 0 15 15" aria-hidden="true">
-    <rect width="15" height="15" fill="#fbf5e7" />
-    {teams.map((team, i) => <g key={team.name} transform={`rotate(${90*i} 7.5 7.5)`}>
-      <rect x=".08" y=".08" width="5.84" height="5.84" rx=".21" fill={team.tint} />
-      <rect x=".67" y=".67" width="4.66" height="4.66" rx=".48" fill="#fffaf0" stroke={team.color} strokeWidth=".065" />
-      {[0,1,2,3].map(id => <circle key={id} cx={2 + id % 2 * 2} cy={2 + Math.floor(id / 2) * 2} r=".53" fill={team.tint} />)}
-      {[1,2,3,4,5].map(x => <rect key={x} x={x} y="7" width="1" height="1" fill={team.tint} stroke="#817d6c" strokeWidth=".025" />)}
-      <path d="M6 6 L7.5 7.5 L6 9 Z" fill={team.color} />
-      <path d="M2.25 7.5h1.65m-.38-.3.38.3-.38.3" fill="none" stroke={team.color} strokeWidth=".10" strokeLinecap="round" />
+    {teams.map((team, i) => <g key={team.name} style={teamStyle(team)} transform={`rotate(${90 * i} 7.5 7.5)`}>
+      <rect x=".08" y=".08" width="5.84" height="5.84" rx=".24" className="ludo-yard" strokeWidth=".04" />
+      <rect x=".59" y=".59" width="4.82" height="4.82" rx=".52" className="ludo-yard-inlay" strokeWidth=".055" />
+      <rect x=".74" y=".74" width="4.52" height="4.52" rx=".42" className="ludo-yard-detail" fill="none" strokeWidth=".025" />
+      {[0, 1, 2, 3].map(id => <circle key={id} cx={2 + id % 2 * 2} cy={2 + Math.floor(id / 2) * 2}
+        r=".62" className="ludo-yard-socket" strokeWidth=".045" />)}
+      {[1, 2, 3, 4, 5].map(x => <rect key={x} x={x} y="7" width="1" height="1" className="ludo-lane" strokeWidth=".03" />)}
+      <path d="M6 6 L7.5 7.5 L6 9 Z" className="ludo-goal" strokeWidth=".04" />
+      <path d="M2.25 7.5h1.65m-.38-.3.38.3-.38.3" fill="none" className="ludo-marker"
+        strokeWidth=".10" strokeLinecap="round" strokeLinejoin="round" />
     </g>)}
-    {track.map(([x,y], i) => {
+    {track.map(([x, y], i) => {
       const entry = i % 13 === 0
-      return <g key={i}>
-        <rect x={x} y={y} width="1" height="1" fill={entry ? teams[Math.floor(i/13)].tint : 'var(--ludo-tile, #fffaf0)'} stroke="var(--ludo-line, #817d6c)" strokeWidth=".025" />
-        {safe(i) && <text x={x+.5} y={y+.73} textAnchor="middle" fontSize=".72" fill={entry ? teams[Math.floor(i/13)].color : 'var(--ludo-star, #797763)'}>☆</text>}
+      return <g key={i} style={entry ? teamStyle(teams[Math.floor(i / 13)]) : undefined}>
+        <rect x={x} y={y} width="1" height="1" className={entry ? 'ludo-lane' : 'ludo-track'}
+          data-alternate={(x + y) % 2 === 1 || undefined} strokeWidth=".03" />
+        {safe(i) && <path className="ludo-star" transform={`translate(${x + .5} ${y + .5})`}
+          d="M0 -.31 .09 -.09 .32 -.09 .14 .065 .20 .29 0 .16 -.20 .29 -.14 .065 -.32 -.09 -.09 -.09Z" />}
       </g>
     })}
-    <circle cx="7.5" cy="7.5" r=".30" fill="#fff5cf" />
+    <path d="M7.5 7.15 7.85 7.5 7.5 7.85 7.15 7.5Z" className="ludo-medallion" strokeWidth=".04" />
   </svg>
 }
 
@@ -40,8 +49,8 @@ export function LudoBoard({ game, choices, choose }: { game: Ludo; choices: numb
       const location = distance === YARD ? 'in yard' : distance === HOME ? 'home' : 'on board'
       return <button type="button" key={team + '-' + token} data-game-sound disabled={!playable}
         aria-label={`${teams[team].name} token ${token + 1}, ${location}`} className="ludo-token"
-        style={{ left: ((x + .5 + dx) / 15 * 100) + '%', top: ((y + .5 + dy) / 15 * 100) + '%',
-          width: ((distance === YARD ? 7.6 : 5.8) / width) + '%', backgroundColor: teams[team].color, fontSize: (distance === YARD ? 3.1 : 2.6) / width + 'cqi' }}
+        style={{ ...teamStyle(teams[team]), left: ((x + .5 + dx) / 15 * 100) + '%', top: ((y + .5 + dy) / 15 * 100) + '%',
+          width: ((distance === YARD ? 7.6 : 5.8) / width) + '%', fontSize: (distance === YARD ? 3.1 : 2.6) / width + 'cqi' }}
         onClick={() => choose(token)}>{token + 1}</button>
     })}
   </div>
