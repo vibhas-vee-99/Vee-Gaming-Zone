@@ -125,17 +125,6 @@
   --primary: #f2b5a4;
   --primary-foreground: #39202d;
   --ring: #efc0df;
-  --ludo-surface: #221c2b;
-  --ludo-inlay: #30273a;
-  --ludo-tile: #382e43;
-  --ludo-tile-alt: #312839;
-  --ludo-line: #62536d;
-  --ludo-mark: #f2dfcf;
-  --ludo-rim: #57445f;
-  --ludo-trim: #b89982;
-  --ludo-seam: #211a29;
-  --ludo-yard-color: 30%;
-  --ludo-lane-color: 49%;
 }
 [data-theme='black'] [data-game='ludo'] {
   --ludo-surface: #080808;
