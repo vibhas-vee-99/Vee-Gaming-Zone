@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Board } from '@/components/game/board'
 import { Die } from '@/components/game/die'
-import { GameLayout, Segmented } from '@/components/game/game-shell'
+import { confirmRestart, Segmented, useGameInProgress } from '@/components/game/game-shell'
 import { PlayerList } from '@/components/game/player-list'
 import { applyRoll, rollDie, startGame, type GameState } from '@/lib/game'
 
@@ -23,17 +23,23 @@ export function LocalGame() {
   const [cpuOthers, setCpuOthers] = useState(false)
   const [game, setGame] = useState(() => newGame(2, false))
   const [animating, setAnimating] = useState(false)
+  const inProgress = game.status === 'playing' && game.lastMove !== null
+  useGameInProgress(inProgress)
 
   const current = game.players[game.turn]
   const cpuTurn = game.status === 'playing' && current?.isCpu
 
   useEffect(() => {
     if (!cpuTurn || animating) return
-    const timer = setTimeout(() => setGame((g) => applyRoll(g, rollDie())), 700)
+    const timer = setTimeout(() => {
+      const die = rollDie()
+      setGame(current => current === game ? applyRoll(current, die) : current)
+    }, 700)
     return () => clearTimeout(timer)
-  }, [cpuTurn, animating, game.lastMove?.id])
+  }, [cpuTurn, animating, game])
 
   function reset(nextCount = count, nextCpu = cpuOthers) {
+    if (!confirmRestart(inProgress)) return
     setCount(nextCount)
     setCpuOthers(nextCpu)
     setGame(newGame(nextCount, nextCpu))
@@ -42,12 +48,13 @@ export function LocalGame() {
   const canRoll = game.status === 'playing' && !cpuTurn && !animating
 
   return (
-    <GameLayout
-      board={<Board players={game.players} lastMove={game.lastMove} onAnimatingChange={setAnimating} />}
-      panel={
-        <>
+    <div className="game-page">
+      <h1 className="game-title">Snakes &amp; Ladders</h1>
+      <div className="game-layout">
+        <Board players={game.players} lastMove={game.lastMove} onAnimatingChange={setAnimating} />
+        <section aria-label="Game controls" className="game-panel grid gap-5">
           <div className="flex flex-col gap-1">
-            <h1 className="text-xl font-bold tracking-tight text-balance">Play on this device</h1>
+            <h2 className="text-xl font-bold tracking-tight text-balance">Play on this device</h2>
             <p className="text-sm leading-relaxed text-muted-foreground">Pass the device around, or play against the computer.</p>
           </div>
 
@@ -64,11 +71,15 @@ export function LocalGame() {
             <Die value={game.lastMove?.roll ?? 1} rollId={game.lastMove?.id ?? 0} />
             <button
               type="button"
-              onClick={() => setGame((g) => applyRoll(g, rollDie()))}
+              onClick={() => {
+                const die = rollDie()
+                setGame(current => current === game ? applyRoll(current, die) : current)
+              }}
               disabled={!canRoll}
+              data-game-sound
               className="flex-1 rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {cpuTurn ? 'Computer is rolling...' : `Roll for ${current?.name ?? ''}`}
+              {animating ? 'Moving…' : game.status === 'finished' ? 'Game finished' : cpuTurn ? 'Computer is rolling…' : `Roll for ${current.name}`}
             </button>
           </div>
 
@@ -94,8 +105,8 @@ export function LocalGame() {
               New game
             </button>
           </div>
-        </>
-      }
-    />
+        </section>
+      </div>
+    </div>
   )
 }

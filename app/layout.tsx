@@ -1,15 +1,10 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 
-const _geist = Geist({ subsets: ['latin'] })
-const _geistMono = Geist_Mono({ subsets: ['latin'] })
-
 export const metadata: Metadata = {
-  title: 'Snakes & Ladders',
-  description: 'Play Snakes & Ladders with 2 to 4 players on one device, or challenge the computer.',
-  generator: 'v0.app',
+  title: 'Vee Gaming Zone',
+  description: 'Play Snakes & Ladders, Chess, and Ludo on one device with friends or the computer.',
   icons: {
     icon: [
       { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
@@ -28,7 +23,7 @@ export const viewport: Viewport = {
   ],
 }
 
-const themeScript = `try{var t=localStorage.getItem('sl-theme');if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`
+const themeScript = `try{var t=localStorage.getItem('sl-theme');if(!['light','dark','black'].includes(t)){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`
 
 export default function RootLayout({
   children,

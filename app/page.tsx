@@ -1,1 +1,1 @@
-export { default } from './local/page'
+export { default, metadata } from './local/page'
