@@ -140,3 +140,44 @@
 .die-shake {
   animation: die-shake 0.4s ease;
 }
+
+.chess-board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 5px solid #34473f;
+  border-radius: 8px;
+  container-type: inline-size;
+  box-shadow: 0 4px 12px #0002;
+}
+.chess-square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #e8dfc5;
+  color: #516958;
+  user-select: none;
+  touch-action: manipulation;
+}
+.chess-square[data-tone='dark'] { background: #78917a; color: #fff5df; }
+.chess-square[data-last='true'] { background: #e7d582; }
+.chess-square[data-tone='dark'][data-last='true'] { background: #acb268; }
+.chess-square[data-check='true'] { background: #da8d75; }
+.chess-square[aria-pressed='true'] { box-shadow: inset 0 0 0 4px #76521d; }
+.chess-square:focus-visible { z-index: 1; outline: 3px solid #154a80; outline-offset: -3px; }
+.chess-square:enabled { cursor: pointer; }
+.chess-piece {
+  font: 9.8cqi/1 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', sans-serif;
+  color: #26362f;
+  -webkit-text-stroke: .6px #101d16;
+  filter: drop-shadow(0 1px 1px #0003);
+}
+.chess-piece[data-color='w'] { color: #fff9e9; -webkit-text-stroke: 1px #34443b; }
+.chess-rank, .chess-file { position: absolute; font: 700 clamp(8px, 1.8cqi, 12px)/1 system-ui; }
+.chess-rank { top: 4%; left: 5%; }
+.chess-file { bottom: 3%; right: 5%; }
+.chess-target { position: absolute; width: 26%; aspect-ratio: 1; background: #1e423a77; border-radius: 50%; }
+.chess-capture { position: absolute; inset: 4%; border: 4px solid #345646aa; border-radius: 50%; }
+.chess-seat { width: .9rem; height: .9rem; flex-shrink: 0; border-radius: 50%; background: #26362f; border: 1px solid #89998f; }
+.chess-seat[data-color='w'] { background: #fff9e9; }
