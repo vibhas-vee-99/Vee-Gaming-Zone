@@ -142,25 +142,31 @@
 }
 
 .chess-board {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 5px solid #34473f;
+  border: 6px solid #543f30;
   border-radius: 8px;
   container-type: inline-size;
-  box-shadow: 0 4px 12px #0002;
+  box-shadow: 0 0 0 1px #2e251f, 0 5px 14px #0003;
 }
 .chess-square {
   position: relative;
   display: grid;
   place-items: center;
-  background: #e8dfc5;
-  color: #516958;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: linear-gradient(115deg, #f2e1bc, #e9d0a6);
+  color: #70533b;
   user-select: none;
   touch-action: manipulation;
 }
-.chess-square[data-tone='dark'] { background: #78917a; color: #fff5df; }
+.chess-square[data-tone='dark'] { background: linear-gradient(115deg, #b38763, #a77855); color: #38271c; }
 .chess-square[data-last='true'] { background: #e7d582; }
 .chess-square[data-tone='dark'][data-last='true'] { background: #acb268; }
 .chess-square[data-check='true'] { background: #da8d75; }
@@ -168,12 +174,11 @@
 .chess-square:focus-visible { z-index: 1; outline: 3px solid #154a80; outline-offset: -3px; }
 .chess-square:enabled { cursor: pointer; }
 .chess-piece {
-  font: 9.8cqi/1 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', sans-serif;
-  color: #26362f;
-  -webkit-text-stroke: .6px #101d16;
-  filter: drop-shadow(0 1px 1px #0003);
+  position: absolute;
+  width: 94%;
+  height: 94%;
+  pointer-events: none;
 }
-.chess-piece[data-color='w'] { color: #fff9e9; -webkit-text-stroke: 1px #34443b; }
 .chess-rank, .chess-file { position: absolute; font: 700 clamp(8px, 1.8cqi, 12px)/1 system-ui; }
 .chess-rank { top: 4%; left: 5%; }
 .chess-file { bottom: 3%; right: 5%; }

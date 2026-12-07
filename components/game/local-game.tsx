@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Board } from '@/components/game/board'
 import { Die } from '@/components/game/die'
-import { GameLayout, Segmented } from '@/components/game/game-shell'
+import { GameLayout, Segmented, useGameInProgress } from '@/components/game/game-shell'
 import { PlayerList } from '@/components/game/player-list'
 import { applyRoll, rollDie, startGame, type GameState } from '@/lib/game'
 
@@ -23,6 +23,7 @@ export function LocalGame() {
   const [cpuOthers, setCpuOthers] = useState(false)
   const [game, setGame] = useState(() => newGame(2, false))
   const [animating, setAnimating] = useState(false)
+  useGameInProgress(game.status === 'playing' && game.lastMove !== null)
 
   const current = game.players[game.turn]
   const cpuTurn = game.status === 'playing' && current?.isCpu

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Die } from '@/components/game/die'
-import { Segmented } from '@/components/game/game-shell'
+import { Segmented, useGameInProgress } from '@/components/game/game-shell'
 import { rollDie } from '@/lib/game'
 import { playSound } from '@/lib/game-sound'
 import { chooseToken, computerToken, HOME, legalTokens, newLudo, rollLudo, stepLudo, teams } from '@/lib/ludo'
@@ -15,6 +15,7 @@ export function LudoGame() {
   const cpuTurn = computer && game.turn !== 0
   const choices = game.phase === 'choose' && !cpuTurn ? legalTokens(game) : []
   const active = teams[game.seats[game.turn].team]
+  useGameInProgress(game.rolls > 0 && game.phase !== 'finished')
 
   useEffect(() => {
     if (game.event && game.event !== heard.current) playSound(game.cue)

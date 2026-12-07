@@ -1,9 +1,10 @@
 import type { Chess, Color, Move, PieceSymbol, Square } from 'chess.js'
+import { useId } from 'react'
+import { ChessPieceDefinitions } from './chess-pieces'
 
 export const pieceNames: Record<PieceSymbol, string> = {
   k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn',
 }
-const glyphs: Record<PieceSymbol, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
 
 type Props = {
   game: Chess
@@ -16,10 +17,12 @@ type Props = {
 }
 
 export function ChessBoard({ game, facing, selected, moves, last, enabled, onSquare }: Props) {
+  const piecesId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const ranks = facing === 'w' ? '87654321' : '12345678'
   const files = facing === 'w' ? 'abcdefgh' : 'hgfedcba'
   return (
     <div className="chess-board" role="group" aria-label={`Chessboard, ${facing === 'w' ? 'White' : 'Black'} at the bottom`}>
+      <ChessPieceDefinitions id={piecesId} />
       {[...ranks].flatMap((rank, row) => [...files].map((file, col) => {
         const square = (file + rank) as Square
         const piece = game.get(square)
@@ -33,7 +36,9 @@ export function ChessBoard({ game, facing, selected, moves, last, enabled, onSqu
             aria-pressed={selected === square} aria-label={`${square}, ${label}${target ? ', legal move' : ''}`}>
             {col === 0 && <span aria-hidden="true" className="chess-rank">{rank}</span>}
             {row === 7 && <span aria-hidden="true" className="chess-file">{file}</span>}
-            {piece && <span aria-hidden="true" className="chess-piece" data-color={piece.color}>{glyphs[piece.type]}︎</span>}
+            {piece && <svg aria-hidden="true" focusable="false" className="chess-piece" viewBox="0 0 64 64">
+              <use href={`#${piecesId}${piece.color}${piece.type}`} />
+            </svg>}
             {target && <span aria-hidden="true" className={piece ? 'chess-capture' : 'chess-target'} />}
           </button>
         )

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Color, Square } from 'chess.js'
 import { ChessBoard, pieceNames } from './chess-board'
+import { useGameInProgress } from '@/components/game/game-shell'
 import { playSound } from '@/lib/game-sound'
 import { changeClock, checkClock, computerMove, opposite, playMove, position, sideName, startMatch, timeLeft,
   type InputMove, type Match, type Mode, type Promotion } from '@/lib/chess-match'
@@ -43,6 +44,7 @@ export function ChessGame() {
   const facing = match?.mode === 'local' ? match.turn : 'w'
   const cpuTurn = match?.mode === 'computer' && match.turn === 'b'
   const running = !!match && !match.result
+  useGameInProgress(running)
   const result = match?.result
 
   useEffect(() => {
