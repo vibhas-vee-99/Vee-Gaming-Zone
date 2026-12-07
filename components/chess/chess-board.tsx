@@ -27,7 +27,7 @@ export function ChessBoard({ game, facing, selected, moves, last, enabled, onSqu
         const check = piece?.type === 'k' && piece.color === game.turn() && game.isCheck()
         const label = piece ? `${piece.color === 'w' ? 'White' : 'Black'} ${pieceNames[piece.type]}` : 'empty'
         return (
-          <button key={square} type="button" disabled={!enabled} onClick={() => onSquare(square)}
+          <button key={square} type="button" data-game-sound disabled={!enabled} onClick={() => onSquare(square)}
             className="chess-square" data-tone={(row + col) % 2 ? 'dark' : 'light'}
             data-last={square === last?.from || square === last?.to} data-check={check || undefined}
             aria-pressed={selected === square} aria-label={`${square}, ${label}${target ? ', legal move' : ''}`}>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Color, Square } from 'chess.js'
 import { ChessBoard, pieceNames } from './chess-board'
+import { playSound } from '@/lib/game-sound'
 import { changeClock, checkClock, computerMove, opposite, playMove, position, sideName, startMatch, timeLeft,
   type InputMove, type Match, type Mode, type Promotion } from '@/lib/chess-match'
 
@@ -42,6 +43,13 @@ export function ChessGame() {
   const facing = match?.mode === 'local' ? match.turn : 'w'
   const cpuTurn = match?.mode === 'computer' && match.turn === 'b'
   const running = !!match && !match.result
+  const result = match?.result
+
+  useEffect(() => {
+    const move = notation.at(-1)
+    if (result) playSound(result.startsWith('Draw') ? 'home' : 'win')
+    else if (move) playSound(move.endsWith('+') ? 'check' : move.includes('x') ? 'capture' : 'step')
+  }, [notation, result])
 
   useEffect(() => {
     if (!running || !match?.minutes) return
@@ -83,6 +91,7 @@ export function ChessGame() {
       if (move.promotion) setPromotion({ from: move.from, to: square })
       else commit({ from: move.from, to: square })
     } else {
+      playSound('click')
       select(selected !== square && game.get(square)?.color === game.turn() ? square : null)
     }
   }

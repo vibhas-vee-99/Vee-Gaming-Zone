@@ -1,19 +1,20 @@
 import Link from 'next/link'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { SoundToggle } from '@/components/sound-toggle'
 
-export function GameShell({ children, game = 'snakes' }: { children: React.ReactNode; game?: 'snakes' | 'chess' }) {
+export function GameShell({ children, game = 'snakes' }: { children: React.ReactNode; game?: 'snakes' | 'chess' | 'ludo' }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-8">
         <nav aria-label="Games" className="flex items-center gap-1 rounded-lg border p-1 text-sm font-semibold">
-          {[{ id: 'snakes', href: '/', label: 'Snakes & Ladders' }, { id: 'chess', href: '/chess', label: 'Chess' }].map((item) => (
+          {[{ id: 'snakes', href: '/', label: 'Snakes & Ladders' }, { id: 'chess', href: '/chess', label: 'Chess' }, { id: 'ludo', href: '/ludo', label: 'Ludo' }].map((item) => (
             <Link key={item.id} href={item.href} aria-current={game === item.id ? 'page' : undefined}
               className={`rounded-md px-3 py-1.5 ${game === item.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'}`}>
               {item.label}
             </Link>
           ))}
         </nav>
-        <ThemeToggle />
+        <div className="flex items-center gap-2"><SoundToggle /><ThemeToggle /></div>
       </header>
       <main className="flex flex-1 items-start justify-center px-4 pb-10 md:px-8">{children}</main>
     </div>

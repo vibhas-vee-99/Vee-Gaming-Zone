@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { LADDERS, PLAYER_COLORS, SNAKES, coords, type Move, type Player } from '@/lib/game'
 import { cn } from '@/lib/utils'
+import { playSound } from '@/lib/game-sound'
 
 const OFFSETS = [
   [-20, -16],
@@ -124,20 +125,23 @@ export function Board({ players, lastMove, onAnimatingChange }: BoardProps) {
     setDisplay(actual.map((p, i) => (i === playerIndex ? from : p)))
 
     let t = 420
+    at(0, () => playSound('roll'))
     for (let step = from + 1; step <= walkTo; step++) {
       const pos = step
-      at(t, () => setMover(pos))
+      at(t, () => { setMover(pos); playSound('step') })
       t += 180
     }
     if (final !== walkTo) {
       at(t + 150, () => {
         setSlidingIndex(playerIndex)
+        playSound(final > walkTo ? 'climb' : 'slide')
         setMover(final)
       })
       t += 850
     }
     at(t, () => {
       seenMove.current = id
+      if (final === 100) playSound('win')
       setSlidingIndex(null)
       setDisplay(actual)
       notify.current?.(false)

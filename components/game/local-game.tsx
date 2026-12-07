@@ -66,6 +66,7 @@ export function LocalGame() {
               type="button"
               onClick={() => setGame((g) => applyRoll(g, rollDie()))}
               disabled={!canRoll}
+              data-game-sound
               className="flex-1 rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
             >
               {cpuTurn ? 'Computer is rolling...' : `Roll for ${current?.name ?? ''}`}

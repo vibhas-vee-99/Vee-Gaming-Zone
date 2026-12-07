@@ -181,3 +181,35 @@
 .chess-capture { position: absolute; inset: 4%; border: 4px solid #345646aa; border-radius: 50%; }
 .chess-seat { width: .9rem; height: .9rem; flex-shrink: 0; border-radius: 50%; background: #26362f; border: 1px solid #89998f; }
 .chess-seat[data-color='w'] { background: #fff9e9; }
+
+.ludo-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  container-type: inline-size;
+  border: 5px solid #494a3e;
+  border-radius: 10px;
+  background: #fbf5e7;
+  box-shadow: 0 4px 12px #0002;
+}
+.ludo-token {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid #fff9ed;
+  color: white;
+  font-weight: 750;
+  line-height: 1;
+  box-shadow: inset 0 -2px 2px #0003, 0 1px 2px #0005;
+  transition: left 130ms ease-out, top 130ms ease-out;
+}
+.ludo-token:enabled { z-index: 1; cursor: pointer; outline: 2px solid #282c24; outline-offset: 1px; }
+.ludo-token:focus-visible { outline: 3px dashed #161a15; }
+@media (prefers-reduced-motion: reduce) {
+  .ludo-token { transition: none; }
+  .die-shake { animation: none; }
+}
